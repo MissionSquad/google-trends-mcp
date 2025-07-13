@@ -1,0 +1,31 @@
+{
+  "mcpServers": {    
+    "server-puppeteer": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-puppeteer"
+      ],
+      "transport": {
+        "type": "stdio"
+      },
+      "env": {},
+      "disabled": false,
+      "autoApprove": []
+    },
+    "google-trends-mcp": {
+      "command": "node",
+      "args": [
+        "dist/index.js"
+      ],
+      "transport": {
+        "type": "stdio"
+      },
+      "env": {
+        "GOOGLE_TRENDS_API_KEY": "YOUR_API_KEY_HERE"
+      },
+      "disabled": false,
+      "autoApprove": []
+    }
+  }
+}
