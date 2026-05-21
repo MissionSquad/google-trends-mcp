@@ -15,6 +15,7 @@ export default {
           module: 'ES2022',
           target: 'ES2022',
           moduleResolution: 'node',
+          rootDir: '.',
         },
       },
     ],
