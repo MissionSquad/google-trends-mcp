@@ -1,20 +1,3 @@
-export interface BaseParams {
-  language?: string;
-  country?: string;
-}
-
-export interface StatusParams extends BaseParams {
-  // No additional parameters needed for status check
-}
-
-export interface QuestionsParams extends BaseParams {
-  // No additional parameters needed for questions
-}
-
-export interface TrendingParams extends BaseParams {
-  // No additional parameters needed for trending
-}
-
 export interface TrendingTopic {
   title: string;
   searchTerm?: string;
@@ -22,7 +5,7 @@ export interface TrendingTopic {
   percentage?: string;
   description?: string;
   link?: string;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 export interface TrendingQuestion {
@@ -31,40 +14,44 @@ export interface TrendingQuestion {
   traffic?: number;
   percentage?: string;
   link?: string;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 export interface ApiStatus {
   status: string;
   message?: string;
   timestamp?: string;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 export interface StatusResponse {
   status: ApiStatus;
 }
 
+export interface QuestionsPayload {
+  geo?: string;
+  timeframe?: string;
+  trending_searches?: TrendingQuestion[];
+  total_results?: number;
+  last_updated?: string;
+  [key: string]: unknown;
+}
+
 export interface QuestionsResponse {
-  questions: {
-    geo?: string;
-    timeframe?: string;
-    trending_searches?: TrendingQuestion[];
-    total_results?: number;
-    last_updated?: string;
-    [key: string]: any;
-  };
+  questions: QuestionsPayload;
+}
+
+export interface TrendingPayload {
+  geo?: string;
+  timeframe?: string;
+  trending_searches?: TrendingTopic[];
+  total_results?: number;
+  last_updated?: string;
+  [key: string]: unknown;
 }
 
 export interface TrendingResponse {
-  trending: {
-    geo?: string;
-    timeframe?: string;
-    trending_searches?: TrendingTopic[];
-    total_results?: number;
-    last_updated?: string;
-    [key: string]: any;
-  };
+  trending: TrendingPayload;
 }
 
 export interface ApiError {

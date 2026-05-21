@@ -1,57 +1,52 @@
-import axios from 'axios';
 import * as dotenv from 'dotenv';
-import {
-  StatusParams,
-  QuestionsParams,
-  TrendingParams,
-  StatusResponse,
-  QuestionsResponse,
-  TrendingResponse,
-} from '../../src/types.js';
+import { GoogleTrendsClient, type QueryParams } from '../../src/client.js';
+import { resolveRequestConfig, type AppConfig } from '../../src/config.js';
 
 dotenv.config();
 
-const API_KEY = process.env.GOOGLE_TRENDS_API_KEY || '44a4da87d0msh5a2369bfd18fae9p1b5245jsne0f4b09f2132';
-if (!API_KEY) {
-  throw new Error('GOOGLE_TRENDS_API_KEY environment variable is required for tests');
+export const hasIntegrationKey = Boolean(process.env.GOOGLE_TRENDS_API_KEY?.trim());
+
+export interface TestClientOptions {
+  apiKey?: string;
+  apiHost?: string;
 }
-const API_HOST = 'google-trends-scraper1.p.rapidapi.com';
+
+function buildClient(opts: TestClientOptions = {}): GoogleTrendsClient {
+  const apiKey = opts.apiKey ?? process.env.GOOGLE_TRENDS_API_KEY?.trim();
+  if (!apiKey) {
+    throw new Error(
+      'GOOGLE_TRENDS_API_KEY is required for integration tests. ' +
+        'Set it in your environment or .env file before running them.',
+    );
+  }
+  const defaults: AppConfig = {
+    defaultApiKey: apiKey,
+    apiHost: opts.apiHost ?? 'google-trends-scraper1.p.rapidapi.com',
+  };
+  const resolved = resolveRequestConfig(undefined, defaults);
+  return new GoogleTrendsClient(resolved);
+}
 
 export class GoogleTrendsTestClient {
-  private async makeApiRequest(endpoint: string, params?: Record<string, string>) {
-    const response = await axios.get(`https://${API_HOST}/${endpoint}`, {
-      params,
-      headers: {
-        'x-rapidapi-key': API_KEY,
-        'x-rapidapi-host': API_HOST,
-      },
-    });
-    return response.data;
+  private readonly client: GoogleTrendsClient;
+
+  constructor(opts: TestClientOptions = {}) {
+    this.client = buildClient(opts);
   }
 
-  async status(_params: StatusParams): Promise<StatusResponse> {
-    const data = await this.makeApiRequest('status');
-
-    return {
-      status: data || { status: 'unknown' },
-    };
+  status(params: QueryParams = {}) {
+    return this.client.status(params);
   }
 
-  async questions(_params: QuestionsParams): Promise<QuestionsResponse> {
-    const data = await this.makeApiRequest('questions');
-
-    return {
-      questions: data.questions || data || [],
-    };
+  questions(params: QueryParams = {}) {
+    return this.client.questions(params);
   }
 
-  async trending(_params: TrendingParams): Promise<TrendingResponse> {
-    const data = await this.makeApiRequest('trending');
-
-    return {
-      trending: data.trending || data || [],
-    };
+  trending(params: QueryParams = {}) {
+    return this.client.trending(params);
   }
 }
 
-export const testClient = new GoogleTrendsTestClient();
+export const testClient: GoogleTrendsTestClient | null = hasIntegrationKey
+  ? new GoogleTrendsTestClient()
+  : null;
